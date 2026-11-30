@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCM Taekwondo desde 1989 | Força, Disciplina e Respeito</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="mcm-banner">
+        <div class="banner-rays"></div>
+        <div class="banner-line banner-line-left"></div>
+        <div class="banner-dot banner-dot-left"></div>
+        <img class="mcm-logo" src="/imagens/logo-mcm-atual.jpeg" alt="MCM Taekwondo desde 1989">
+        <div class="banner-dot banner-dot-right"></div>
+        <div class="banner-line banner-line-right"></div>
+    </header>
+
+    <nav class="navbar">
+        <div class="container nav-inner">
+            <div class="brand">
+                <img src="/imagens/logo-mcm-atual.jpeg" alt="MCM Taekwondo desde 1989">
+                <div>MCM <strong>TAEKWONDO DESDE 1989</strong></div>
+            </div>
+            <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+            <div class="nav-links">
+                <a href="#">Início</a>
+                <a href="#equipe">A equipe</a>
+                <a href="#professores">Professores</a>
+                <a href="#portfolio">Portfólio</a>
+                <a href="#noticias">Notícias</a>
+                <a href="#contato">Contato</a>
+                <a href="/admin" class="admin-link">Área administrativa</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-pattern"></div>
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <span class="eyebrow">MCM TAEKWONDO DESDE 1989</span>
+                <h1>Força para lutar. <br><em>Disciplina para vencer.</em></h1>
+                <p>Um espaço para nossa equipe, nossos alunos e todas as conquistas que construímos dentro e fora do tatame.</p>
+                <div class="hero-actions">
+                    <a href="#noticias" class="btn btn-red">Ver notícias</a>
+                    <a href="https://instagram.com" target="_blank" class="btn btn-outline">Instagram da MCM</a>
+                </div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-card-top">01</div>
+                <div class="hero-card-title">Disciplina</div>
+                <p>O pilar fundamental para evolução marcial e pessoal.</p>
+                <div class="belt-line"><span></span><span></span></div>
+            </div>
+        </div>
+    </header>
+
+    <section class="quick-stats">
+        <div class="container stats-grid">
+            <div class="stat"><strong>01</strong> <span>Disciplina</span></div>
+            <div class="stat"><strong>02</strong> <span>Respeito</span></div>
+            <div class="stat"><strong>03</strong> <span>Superação</span></div>
+            <div class="stat"><strong>04</strong> <span>Excelência</span></div>
+        </div>
+    </section>
+
+    <main class="container">
+        <section id="equipe" class="section about-section">
+            <div class="about-grid">
+                <div class="section-heading-left">
+                    <span class="section-tag">Nossa equipe</span>
+                    <h2>Mais que uma modalidade. <br><span>Uma formação.</span></h2>
+                    <div class="red-rule"></div>
+                </div>
+                <div class="about-copy">
+                    <p class="lead">Na MCM Taekwondo desde 1989, cada treino é uma oportunidade de evoluir. O objetivo vai além da técnica: desenvolvemos disciplina, confiança, respeito e espírito de equipe.</p>
+                    <div class="values-grid">
+                        <article><span>01</span><h3>Treinamento</h3><p>Preparação técnica e física para cada etapa.</p></article>
+                        <article><span>02</span><h3>Competição</h3><p>Foco, estratégia e experiência em campeonatos.</p></article>
+                        <article><span>03</span><h3>Graduação</h3><p>Uma jornada de evolução construída com dedicação.</p></article>
+                        <article><span>04</span><h3>Equipe</h3><p>Um ambiente de respeito, amizade e crescimento.</p></article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="professores" class="section teachers-section">
+            <div class="section-heading-row">
+                <div>
+                    <span class="section-tag">Quem ensina</span>
+                    <h2>Nossos professores</h2>
+                    <p>Conheça os professores e suas graduações na MCM.</p>
+                </div>
+                <a id="teacherFormLink" class="btn btn-red hidden" href="#" target="_blank" rel="noopener noreferrer">Formulário Google</a>
+            </div>
+            <div id="teachersGrid" class="teachers-grid">
+                <p class="loading">Carregando professores...</p>
+            </div>
+        </section>
+
+        <section id="noticias" class="section news-section">
+            <div class="section-heading-row">
+                <div>
+                    <span class="section-tag">MCM em movimento</span>
+                    <h2>Últimas notícias</h2>
+                    <p>Acompanhe treinos, eventos, graduações, campeonatos e conquistas da equipe.</p>
+                </div>
+                <div class="filters">
+                    <input type="text" id="search" placeholder="Buscar publicação">
+                    <select id="categoryFilter">
+                        <option value="">Todas as categorias</option>
+                    </select>
+                </div>
+            </div>
+            <div id="postsGrid" class="posts-grid">
+                <p class="loading">Carregando publicações...</p>
+            </div>
+        </section>
+
+        <section id="portfolio" class="section portfolio-section">
+            <div class="section-heading-row">
+                <div>
+                    <span class="section-tag">Nossa trajetória</span>
+                    <h2>Portfólio MCM</h2>
+                    <p>Abra o portfólio e folheie as páginas no visualizador.</p>
+                </div>
+                <a class="btn btn-red" href="/materiais/portfolio-vf.pdf" target="_blank" rel="noopener noreferrer">Abrir portfólio</a>
+            </div>
+            <div class="book-viewer">
+                <div class="book-spine" aria-hidden="true"></div>
+                <iframe src="/materiais/portfolio-vf.pdf#page=1&view=FitH" title="Portfólio MCM em formato de livro" loading="lazy"></iframe>
+            </div>
+        </section>
+
+        <section class="section useful-links-section">
+            <h2>Links úteis</h2>
+            <div class="useful-links-grid">
+                <a href="https://instagram.com" target="_blank" class="useful-link-card"><strong>Instagram da MCM</strong><span>Acompanhe a equipe, treinos e novidades.</span></a>
+                <a href="#" class="useful-link-card"><strong>Onde treinar</strong><span>Consulte os locais de treino.</span></a>
+                <a href="#portfolio" class="useful-link-card"><strong>Portfólio MCM</strong><span>Conheça a trajetória da equipe.</span></a>
+            </div>
+        </section>
+    </main>
+
+    <section id="contato" class="contact-section">
+        <div class="container">
+            <div class="contact-box">
+                <div>
+                    <span class="section-tag">Faça parte</span>
+                    <h2>Venha treinar com a MCM.</h2>
+                    <p>Fale conosco para saber horários, endereço e como fazer parte da equipe.</p>
+                </div>
+                <div class="contact-actions">
+                    <a href="https://wa.me/5511992127444" class="btn btn-white" target="_blank">WhatsApp: +55 11 99212-7444</a>
+                    <a href="tel:+5511992127444" class="btn btn-outline">Ligar para a MCM</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="section supporters-section">
+        <div class="container">
+            <span class="section-tag">Apoiadores</span>
+            <p>Espaço reservado para os apoiadores e parceiros da MCM Taekwondo desde 1989.</p>
+        </div>
+    </footer>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <img src="/imagens/logo-mcm-atual.jpeg" alt="MCM Taekwondo desde 1989">
+                <div><strong>MCM TAEKWONDO DESDE 1989</strong><span>Força • Disciplina • Respeito</span></div>
+            </div>
+            <div class="footer-copy">
+                <span>&copy; <span id="year"></span> MCM Taekwondo desde 1989. Todos os direitos reservados.</span>
+                <a href="/admin">Área administrativa</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const toggle = document.querySelector('.menu-toggle');
+        const links = document.querySelector('.nav-links');
+        if(toggle && links) {
+            toggle.addEventListener('click', () => links.classList.toggle('open'));
+        }
+    </script>
+</body>
+</html>

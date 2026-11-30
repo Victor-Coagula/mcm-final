@@ -1,0 +1,10 @@
+[
+  {
+    "id": "welcome-post-id-12345",
+    "title": "Bem-vindo ao nosso espaço de Taekwondo",
+    "category": "Novidades",
+    "content": "Aqui você pode divulgar treinos, campeonatos, graduações, eventos e conteúdos sobre Taekwondo.",
+    "image": "/uploads/1795793192662-90910920445d.png",
+    "createdAt": "2026-10-09T12:00:00.000Z"
+  }
+]

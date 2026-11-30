@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b40000" />
+  <title>Painel | MCM Taekwondo desde 1989</title>
+  <link rel="icon" type="image/jpeg" href="/imagens/logo-mcm-atual.jpeg" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-page">
+  <div class="admin-topbar">
+    <div class="container admin-top-inner">
+      <a class="admin-brand" href="/">
+        <img src="/imagens/logo-mcm-atual.jpeg" alt="MCM Taekwondo desde 1989" />
+        <span>MCM <strong>TAEKWONDO DESDE 1989</strong></span>
+      </a>
+      <a href="/" class="admin-site-link">← Ver site</a>
+    </div>
+  </div>
+
+  <main class="admin-shell">
+    <section id="loginView" class="login-card">
+      <div class="login-mark"><img src="/imagens/logo-mcm-atual.jpeg" alt="MCM Taekwondo desde 1989" /></div>
+      <span class="section-tag">Área restrita</span>
+      <h1>Painel administrativo</h1>
+      <p>Gerencie as notícias e publicações da MCM Taekwondo desde 1989.</p>
+      <form id="loginForm">
+        <label>Usuário<input id="username" name="username" autocomplete="username" required /></label>
+        <label>Senha<input id="password" name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="btn btn-red full" type="submit">Entrar no painel</button>
+        <p id="loginMessage" class="message"></p>
+      </form>
+    </section>
+
+    <section id="dashboardView" class="dashboard hidden">
+      <header class="dashboard-header">
+        <div>
+          <span class="section-tag">MCM TAEKWONDO DESDE 1989</span>
+          <h1>Gerenciar o site</h1>
+          <p>Administre publicações, cadastros de professores e o link de inscrição.</p>
+        </div>
+        <div class="dashboard-actions">
+          <a class="btn ghost" href="/" target="_blank">Abrir site</a>
+          <button id="logoutBtn" class="btn danger-outline">Sair</button>
+        </div>
+      </header>
+
+      <nav class="admin-tabs" aria-label="Seções administrativas">
+        <button class="admin-tab active" type="button" data-tab="posts" aria-selected="true">Publicações</button>
+        <button class="admin-tab" type="button" data-tab="teachers" aria-selected="false">Professores</button>
+        <button class="admin-tab" type="button" data-tab="forms" aria-selected="false">Link do Google Forms</button>
+      </nav>
+
+      <section id="postsTab" class="admin-tab-panel">
+      <div class="dashboard-grid">
+        <section class="editor-card">
+          <div class="card-kicker">Conteúdo</div>
+          <h2 id="formTitle">Nova publicação</h2>
+          <form id="postForm">
+            <input type="hidden" id="postId" />
+            <label>Título<input id="title" name="title" placeholder="Ex.: Campeonato Paulista 2026" required /></label>
+            <label>Categoria<select id="category" name="category"><option>Novidades</option><option>Treinos</option><option>Campeonatos</option><option>Graduações</option><option>Eventos</option><option>Alunos</option><option>Geral</option></select></label>
+            <label>Texto da publicação<textarea id="content" name="content" rows="8" placeholder="Escreva aqui..." required></textarea></label>
+            <label>Foto<input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /><small>Máximo: 8 MB. JPG, PNG, WEBP ou GIF.</small></label>
+            <div id="currentImageBox" class="current-image hidden"><img id="currentImage" alt="Imagem atual" /><label class="remove-check"><input id="removeImage" type="checkbox" /> Remover a imagem atual</label></div>
+            <div class="form-actions"><button class="btn btn-red" type="submit">Salvar publicação</button><button id="cancelEditBtn" class="btn ghost hidden" type="button">Cancelar</button></div>
+            <p id="formMessage" class="message"></p>
+          </form>
+        </section>
+
+        <section class="list-card">
+          <div class="list-header"><div><div class="card-kicker">Conteúdo publicado</div><h2>Publicações</h2></div><button id="refreshBtn" class="btn ghost">Atualizar</button></div>
+          <div id="adminPosts" class="admin-posts"><p class="loading">Carregando...</p></div>
+        </section>
+      </div>
+      </section>
+
+      <section id="teachersTab" class="admin-tab-panel hidden">
+        <div class="dashboard-grid">
+          <section class="editor-card">
+            <div class="card-kicker">Equipe</div>
+            <h2 id="teacherFormTitle">Adicionar professor</h2>
+            <form id="teacherForm">
+              <input type="hidden" id="teacherId" />
+              <label>Nome do professor<input id="teacherName" name="name" required /></label>
+              <label>Dan / graduação<input id="teacherGraduation" name="graduation" placeholder="Ex.: Faixa preta 4º Dan" required /></label>
+              <label>Descrição<textarea id="teacherDescription" name="description" rows="6" placeholder="Conte um pouco sobre o professor..."></textarea></label>
+              <label>Foto do professor<input id="teacherImage" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /><small>Máximo: 8 MB. JPG, PNG, WEBP ou GIF.</small></label>
+              <div id="currentTeacherImageBox" class="current-image hidden"><img id="currentTeacherImage" alt="Foto atual do professor" /></div>
+              <div class="form-actions"><button class="btn btn-red" type="submit">Salvar professor</button><button id="cancelTeacherEditBtn" class="btn ghost hidden" type="button">Cancelar</button></div>
+              <p id="teacherFormMessage" class="message"></p>
+            </form>
+          </section>
+          <section class="list-card">
+            <div class="list-header"><div><div class="card-kicker">Equipe cadastrada</div><h2>Professores</h2></div><button id="refreshTeachersBtn" class="btn ghost" type="button">Atualizar</button></div>
+            <div id="adminTeachers" class="admin-posts"><p class="loading">Carregando...</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="formsTab" class="admin-tab-panel hidden">
+        <section class="editor-card settings-card">
+          <div class="card-kicker">Inscrições e contato</div>
+          <h2>Link do Google Forms</h2>
+          <p>Cadastre o link para exibir um botão na seção de professores do site.</p>
+          <form id="formsLinkForm">
+            <label>Link público do formulário<input id="googleFormsUrl" type="url" placeholder="https://docs.google.com/forms/..." /></label>
+            <div class="form-actions"><button class="btn btn-red" type="submit">Salvar link</button><button id="clearFormsLinkBtn" class="btn ghost" type="button">Remover link</button></div>
+            <p id="formsLinkMessage" class="message"></p>
+          </form>
+        </section>
+      </section>
+    </section>
+  </main>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
