@@ -52,6 +52,12 @@ npm start
 
 No painel, use as abas **Publicações**, **Professores** e **Link do Google Forms**. O cadastro de professores inclui foto, nome, graduação e descrição. O portfólio em PDF fica disponível na página inicial dentro de um visualizador com moldura de livro.
 
+## Publicar no Render
+
+Crie ou sincronize um Blueprint usando o `render.yaml` na raiz deste repositório. Ele configura o serviço Node.js com disco persistente de 1 GB: notícias, professores, link do Google Forms e fotos enviadas pelo painel ficam em `/var/data` e sobrevivem a reinícios e deploys. O disco requer um serviço pago e pode gerar cobrança adicional no Render.
+
+Configure `ADMIN_USER` e `ADMIN_PASSWORD` como segredos no Render; `SESSION_SECRET` é gerado pelo Blueprint. Na primeira inicialização do disco, os arquivos JSON iniciais do repositório são copiados para o armazenamento persistente.
+
 ## Onde editar
 
 - `index.html`: conteúdo e seções da página pública.

@@ -27,8 +27,19 @@ if (!ADMIN_USER || !ADMIN_PASSWORD || !SESSION_SECRET) {
 
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-if (!fs.existsSync(DATA_FILE)) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify([
+function initializeDataFile(filePath, fallbackContents) {
+  if (fs.existsSync(filePath)) return;
+
+  const seedPath = path.join(__dirname, "data", path.basename(filePath));
+  if (path.resolve(seedPath) !== path.resolve(filePath) && fs.existsSync(seedPath)) {
+    fs.copyFileSync(seedPath, filePath);
+    return;
+  }
+
+  fs.writeFileSync(filePath, fallbackContents);
+}
+
+initializeDataFile(DATA_FILE, JSON.stringify([
     {
       "id": crypto.randomUUID(),
       "title": "Bem-vindo ao nosso espaço de Taekwondo",
@@ -38,11 +49,8 @@ if (!fs.existsSync(DATA_FILE)) {
       "createdAt": new Date().toISOString()
     }
   ], null, 2));
-}
-if (!fs.existsSync(TEACHERS_FILE)) fs.writeFileSync(TEACHERS_FILE, "[]");
-if (!fs.existsSync(SETTINGS_FILE)) {
-  fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ googleFormsUrl: "" }, null, 2));
-}
+initializeDataFile(TEACHERS_FILE, "[]");
+initializeDataFile(SETTINGS_FILE, JSON.stringify({ googleFormsUrl: "" }, null, 2));
 
 function readPosts() {
   return JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
