@@ -1,0 +1,26 @@
+# Configuração do Render (https://render.com) — New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: mcm-taekwondo
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/me
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USER
+        sync: false # o Render pede o usuário na criação
+      - key: ADMIN_PASSWORD
+        sync: false # o Render pede a senha na criação; use uma senha forte
+    # No plano free o disco é temporário: notícias, professores e fotos cadastrados
+    # pelo painel voltam ao que está no GitHub a cada reinício.
+    # Para guardar os dados, mude para um plano pago, descomente o bloco abaixo
+    # e adicione as variáveis DATA_DIR=/var/data/db e UPLOAD_DIR=/var/data/uploads.
+    # disk:
+    #   name: mcm-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

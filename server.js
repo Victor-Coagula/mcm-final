@@ -9,8 +9,10 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const PUBLIC_DIR = path.join(__dirname, "public");
-const UPLOAD_DIR = path.join(PUBLIC_DIR, "uploads");
-const DATA_DIR = path.join(__dirname, "data");
+// Em hospedagens com disco persistente, aponte DATA_DIR e UPLOAD_DIR para o disco.
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(PUBLIC_DIR, "uploads"));
+const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, "data"));
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
 const DATA_FILE = path.join(DATA_DIR, "posts.json");
 const TEACHERS_FILE = path.join(DATA_DIR, "teachers.json");
 const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
@@ -89,6 +91,8 @@ const upload = multer({
   }
 });
 
+// Atrás do proxy HTTPS da hospedagem (Render etc.): necessário para o cookie seguro de sessão.
+if (IS_PRODUCTION) app.set("trust proxy", 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(session({
@@ -98,10 +102,11 @@ app.use(session({
   cookie: {
     httpOnly: true,
     sameSite: "lax",
-    secure: false,
+    secure: IS_PRODUCTION,
     maxAge: 1000 * 60 * 60 * 8
   }
 }));
+app.use("/uploads", express.static(UPLOAD_DIR));
 app.use(express.static(PUBLIC_DIR));
 
 app.get("/", (_, res) => {
