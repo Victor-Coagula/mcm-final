@@ -69,6 +69,15 @@ function normalizeUsername(username) {
   return username.toLowerCase();
 }
 
+function validUsername(username) {
+  return /^[\p{L}\p{N}_.-]{3,50}$/u.test(username);
+}
+
+function usernameTaken(username, users, excludeId) {
+  return normalizeUsername(username) === normalizeUsername(ADMIN_USER) ||
+    users.some(user => user.id !== excludeId && normalizeUsername(user.username) === normalizeUsername(username));
+}
+
 function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString("hex");
 }
@@ -106,7 +115,9 @@ function isSessionActive(req) {
     return req.session.username === ADMIN_USER && req.session.passwordVersion === ownerPasswordVersion();
   }
   const user = readList(USERS_FILE).find(item => item.id === req.session.userId);
-  return Boolean(user && req.session.passwordVersion === user.passwordHash);
+  if (!user || req.session.passwordVersion !== user.passwordHash) return false;
+  req.session.username = user.username;
+  return true;
 }
 
 function readPosts() {
@@ -282,12 +293,11 @@ app.get("/api/users", requireAuth, (req, res) => {
 app.post("/api/users", requireAuth, (req, res) => {
   const username = typeof req.body.username === "string" ? req.body.username.trim() : "";
   const password = typeof req.body.password === "string" ? req.body.password : "";
-  if (!/^[\p{L}\p{N}_.-]{3,50}$/u.test(username) || password.length < 8 || password.length > 200) {
+  if (!validUsername(username) || password.length < 8 || password.length > 200) {
     return res.status(400).json({ error: "Use um usuário de 3 a 50 letras, números, ponto, hífen ou sublinhado e uma senha de 8 a 200 caracteres." });
   }
   const users = readList(USERS_FILE);
-  if (normalizeUsername(username) === normalizeUsername(ADMIN_USER) ||
-      users.some(user => normalizeUsername(user.username) === normalizeUsername(username))) {
+  if (usernameTaken(username, users)) {
     return res.status(409).json({ error: "Este usuário já existe." });
   }
   const salt = crypto.randomBytes(16).toString("hex");
@@ -295,6 +305,36 @@ app.post("/api/users", requireAuth, (req, res) => {
   users.push(user);
   saveList(USERS_FILE, users);
   res.status(201).json({ id: user.id, username: user.username });
+});
+
+app.put("/api/users/:id", requireAuth, (req, res) => {
+  const username = typeof req.body.username === "string" ? req.body.username.trim() : "";
+  const password = req.body.password === undefined ? "" : req.body.password;
+  if (!validUsername(username)) {
+    return res.status(400).json({ error: "Use um usuário de 3 a 50 letras, números, ponto, hífen ou sublinhado." });
+  }
+  if (typeof password !== "string" || (password && (password.length < 8 || password.length > 200))) {
+    return res.status(400).json({ error: "A nova senha deve ter entre 8 e 200 caracteres." });
+  }
+
+  const users = readList(USERS_FILE);
+  const user = users.find(item => item.id === req.params.id);
+  if (!user) return res.status(404).json({ error: "Usuário não encontrado." });
+  if (usernameTaken(username, users, user.id)) {
+    return res.status(409).json({ error: "Este usuário já existe." });
+  }
+
+  user.username = username;
+  if (password) {
+    user.salt = crypto.randomBytes(16).toString("hex");
+    user.passwordHash = hashPassword(password, user.salt);
+  }
+  saveCredentials(USERS_FILE, users);
+  if (req.session.userId === user.id) {
+    req.session.username = user.username;
+    req.session.passwordVersion = user.passwordHash;
+  }
+  res.json({ id: user.id, username: user.username });
 });
 
 app.delete("/api/users/:id", requireAuth, (req, res) => {

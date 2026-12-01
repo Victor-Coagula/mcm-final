@@ -49,7 +49,7 @@ $env:SESSION_SECRET = "uma-chave-aleatoria-longa"
 npm start
 ```
 
-No painel, use as abas **Publicações**, **Professores**, **Resultados dos exames**, **Eventos**, **Usuários** e **Senha**. Resultados aceitam um link HTTP/HTTPS ou um PDF de até 20 MB; eventos aceitam um link de inscrição. Resultados e eventos são públicos. Todos os usuários cadastrados podem gerenciar todo o painel, inclusive os demais usuários. Cada usuário pode alterar a própria senha mediante confirmação da senha atual.
+No painel, use as abas **Publicações**, **Professores**, **Resultados dos exames**, **Eventos**, **Usuários** e **Senha**. Resultados aceitam um link HTTP/HTTPS ou um PDF de até 20 MB; eventos aceitam um link de inscrição. Resultados e eventos são públicos. Todos os usuários cadastrados podem gerenciar todo o painel, inclusive editar nomes e redefinir senhas dos demais usuários cadastrados; o usuário principal não aparece nessa lista. Cada usuário também pode alterar a própria senha mediante confirmação da senha atual.
 
 ## Publicar no Render
 

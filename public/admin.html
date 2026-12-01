@@ -143,14 +143,15 @@
         <div class="dashboard-grid">
           <section class="editor-card">
             <div class="card-kicker">Acesso ao painel</div>
-            <h2>Adicionar usuário</h2>
+            <h2 id="userFormTitle">Adicionar usuário</h2>
             <p>Todos os usuários têm acesso completo, inclusive para cadastrar e excluir outros usuários.</p>
             <form id="userForm">
-              <label>Usuário<input name="username" minlength="3" maxlength="50" autocomplete="off" required /></label>
-              <label for="newUserPassword">Senha</label>
+              <input id="userId" type="hidden" />
+              <label>Usuário<input id="userName" name="username" minlength="3" maxlength="50" autocomplete="off" required /></label>
+              <label for="newUserPassword" id="userPasswordLabel">Senha</label>
               <div class="password-field"><input id="newUserPassword" name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required /><button class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="newUserPassword" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-              <small>Use pelo menos 8 caracteres.</small>
-              <button class="btn btn-red" type="submit">Adicionar usuário</button>
+              <small id="userPasswordHelp">Use pelo menos 8 caracteres.</small>
+              <div class="form-actions"><button id="saveUserBtn" class="btn btn-red" type="submit">Adicionar usuário</button><button id="cancelUserEditBtn" class="btn ghost hidden" type="button">Cancelar</button></div>
               <p id="userMessage" class="message" aria-live="polite"></p>
             </form>
           </section>
