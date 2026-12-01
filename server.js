@@ -207,6 +207,34 @@ function validWebUrl(value) {
   }
 }
 
+function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function readDates(body, includeExam) {
+  const fields = includeExam ? ["registrationStart", "registrationEnd", "examDate"] : ["registrationStart", "registrationEnd"];
+  const dates = {};
+  for (const field of fields) {
+    const value = body[field] === undefined ? "" : body[field];
+    if (value !== "" && !validDate(value)) {
+      return { error: "Informe datas válidas." };
+    }
+    dates[field] = value;
+  }
+  if (dates.registrationStart && dates.registrationEnd && dates.registrationEnd < dates.registrationStart) {
+    return { error: "O término das inscrições não pode ser anterior ao início." };
+  }
+  return { dates };
+}
+
+function removeResultPdf(url) {
+  if (!/^\/uploads\/resultado-[0-9a-f-]+\.pdf$/.test(url)) return;
+  const file = path.join(UPLOAD_DIR, path.basename(url));
+  if (fs.existsSync(file)) fs.unlinkSync(file);
+}
+
 const pdfUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 20 * 1024 * 1024 },
@@ -219,10 +247,17 @@ const pdfUpload = multer({
 app.get("/api/results", (req, res) => res.json(readList(RESULTS_FILE)));
 app.get("/api/events", (req, res) => res.json(readList(EVENTS_FILE)));
 
-app.post("/api/results", requireAuth, pdfUpload.single("pdf"), (req, res) => {
+function saveResult(req, res) {
+  const results = readList(RESULTS_FILE);
+  const index = req.params.id ? results.findIndex(item => item.id === req.params.id) : -1;
+  if (req.params.id && index < 0) return res.status(404).json({ error: "Resultado não encontrado." });
+  const previous = index >= 0 ? results[index] : null;
   const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
   const url = typeof req.body.url === "string" ? req.body.url.trim() : "";
-  if (!title || Boolean(url) === Boolean(req.file)) {
+  const dateResult = readDates(req.body, true);
+  if (dateResult.error) return res.status(400).json({ error: dateResult.error });
+  const keepPdf = previous && /^\/uploads\/resultado-[0-9a-f-]+\.pdf$/.test(previous.url) && !url && !req.file;
+  if (!title || (url && req.file) || (!url && !req.file && !keepPdf)) {
     return res.status(400).json({ error: "Informe o título e escolha um link ou um PDF." });
   }
   if (url && !validWebUrl(url)) {
@@ -232,7 +267,7 @@ app.post("/api/results", requireAuth, pdfUpload.single("pdf"), (req, res) => {
     return res.status(400).json({ error: "O arquivo enviado não é um PDF válido." });
   }
 
-  const result = { id: crypto.randomUUID(), title, url };
+  const result = { id: previous ? previous.id : crypto.randomUUID(), title, url: keepPdf ? previous.url : url, ...dateResult.dates };
   let pdfPath;
   if (req.file) {
     const filename = `resultado-${crypto.randomUUID()}.pdf`;
@@ -241,15 +276,19 @@ app.post("/api/results", requireAuth, pdfUpload.single("pdf"), (req, res) => {
     result.url = `/uploads/${filename}`;
   }
   try {
-    const results = readList(RESULTS_FILE);
-    results.push(result);
+    if (previous) results[index] = result;
+    else results.push(result);
     saveList(RESULTS_FILE, results);
   } catch (error) {
     if (pdfPath) fs.unlinkSync(pdfPath);
     throw error;
   }
-  res.status(201).json(result);
-});
+  if (previous && previous.url !== result.url) removeResultPdf(previous.url);
+  res.status(previous ? 200 : 201).json(result);
+}
+
+app.post("/api/results", requireAuth, pdfUpload.single("pdf"), saveResult);
+app.put("/api/results/:id", requireAuth, pdfUpload.single("pdf"), saveResult);
 
 app.delete("/api/results/:id", requireAuth, (req, res) => {
   const results = readList(RESULTS_FILE);
@@ -257,25 +296,30 @@ app.delete("/api/results/:id", requireAuth, (req, res) => {
   if (index < 0) return res.status(404).json({ error: "Resultado não encontrado." });
   const [result] = results.splice(index, 1);
   saveList(RESULTS_FILE, results);
-  if (/^\/uploads\/resultado-[0-9a-f-]+\.pdf$/.test(result.url)) {
-    const file = path.join(UPLOAD_DIR, path.basename(result.url));
-    if (fs.existsSync(file)) fs.unlinkSync(file);
-  }
+  removeResultPdf(result.url);
   res.json({ ok: true });
 });
 
-app.post("/api/events", requireAuth, (req, res) => {
+function saveEvent(req, res) {
+  const events = readList(EVENTS_FILE);
+  const index = req.params.id ? events.findIndex(item => item.id === req.params.id) : -1;
+  if (req.params.id && index < 0) return res.status(404).json({ error: "Evento não encontrado." });
   const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
   const url = typeof req.body.url === "string" ? req.body.url.trim() : "";
+  const dateResult = readDates(req.body, false);
+  if (dateResult.error) return res.status(400).json({ error: dateResult.error });
   if (!title || !validWebUrl(url)) {
     return res.status(400).json({ error: "Informe o nome do evento e um link HTTP ou HTTPS válido." });
   }
-  const event = { id: crypto.randomUUID(), title, url };
-  const events = readList(EVENTS_FILE);
-  events.push(event);
+  const event = { id: index >= 0 ? events[index].id : crypto.randomUUID(), title, url, ...dateResult.dates };
+  if (index >= 0) events[index] = event;
+  else events.push(event);
   saveList(EVENTS_FILE, events);
-  res.status(201).json(event);
-});
+  res.status(index >= 0 ? 200 : 201).json(event);
+}
+
+app.post("/api/events", requireAuth, saveEvent);
+app.put("/api/events/:id", requireAuth, saveEvent);
 
 app.delete("/api/events/:id", requireAuth, (req, res) => {
   const events = readList(EVENTS_FILE);

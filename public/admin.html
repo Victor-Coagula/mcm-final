@@ -108,13 +108,17 @@
         <div class="dashboard-grid">
           <section class="editor-card">
             <div class="card-kicker">Conteúdo público</div>
-            <h2>Resultados dos exames</h2>
+            <h2 id="resultFormTitle">Resultados dos exames</h2>
             <p>Adicione um link ou envie um PDF. Os resultados ficam disponíveis para todos os visitantes.</p>
             <form id="resultForm">
+              <input id="resultId" type="hidden" />
               <label>Título<input name="title" placeholder="Ex.: Exame de graduação" required maxlength="200" /></label>
+              <label>Data do exame<input name="examDate" type="date" /></label>
+              <label>Início das inscrições<input name="registrationStart" type="date" /></label>
+              <label>Término das inscrições<input name="registrationEnd" type="date" /></label>
               <label>Link do resultado<input name="url" type="url" placeholder="https://..." /></label>
-              <label>Ou arquivo PDF<input name="pdf" type="file" accept=".pdf,application/pdf" /><small>Envie um link ou um PDF de até 20 MB.</small></label>
-              <button class="btn btn-red" type="submit">Publicar resultado</button>
+              <label>Ou arquivo PDF<input name="pdf" type="file" accept=".pdf,application/pdf" /><small>Envie um link ou um PDF de até 20 MB. Ao editar um PDF, deixe os dois campos vazios para mantê-lo.</small></label>
+              <div class="form-actions"><button id="saveResultBtn" class="btn btn-red" type="submit">Publicar resultado</button><button id="cancelResultEditBtn" class="btn ghost hidden" type="button">Cancelar</button></div>
               <p id="resultMessage" class="message" aria-live="polite"></p>
             </form>
           </section>
@@ -126,12 +130,15 @@
         <div class="dashboard-grid">
           <section class="editor-card">
             <div class="card-kicker">Inscrições</div>
-            <h2>Adicionar evento</h2>
+            <h2 id="eventFormTitle">Adicionar evento</h2>
             <p>O nome e o link de inscrição serão exibidos no site.</p>
             <form id="eventForm">
+              <input id="eventId" type="hidden" />
               <label>Nome do evento<input name="title" placeholder="Ex.: Campeonato MCM" required maxlength="200" /></label>
+              <label>Início das inscrições<input name="registrationStart" type="date" /></label>
+              <label>Término das inscrições<input name="registrationEnd" type="date" /></label>
               <label>Link de inscrição<input name="url" type="url" placeholder="https://..." required /></label>
-              <button class="btn btn-red" type="submit">Publicar evento</button>
+              <div class="form-actions"><button id="saveEventBtn" class="btn btn-red" type="submit">Publicar evento</button><button id="cancelEventEditBtn" class="btn ghost hidden" type="button">Cancelar</button></div>
               <p id="eventMessage" class="message" aria-live="polite"></p>
             </form>
           </section>
@@ -180,6 +187,7 @@
     </section>
   </main>
   <script src="/js/admin.js"></script>
+  <script src="/js/dates.js"></script>
   <script src="/js/features.js"></script>
 </body>
 </html>

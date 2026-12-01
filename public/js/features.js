@@ -1,7 +1,7 @@
 const featureConfigs = [
-  { form: "resultForm", list: "adminResults", message: "resultMessage", endpoint: "/api/results", empty: "Nenhum resultado publicado.", kind: "resultado" },
-  { form: "eventForm", list: "adminEvents", message: "eventMessage", endpoint: "/api/events", empty: "Nenhum evento publicado.", kind: "evento" },
-  { form: "userForm", list: "adminUsers", message: "userMessage", endpoint: "/api/users", empty: "Nenhum usuário adicional cadastrado.", kind: "usuário" }
+  { form: "resultForm", list: "adminResults", message: "resultMessage", endpoint: "/api/results", empty: "Nenhum resultado publicado.", kind: "resultado", editId: "resultId", titleId: "resultFormTitle", saveId: "saveResultBtn", cancelId: "cancelResultEditBtn", initialTitle: "Resultados dos exames", initialButton: "Publicar resultado" },
+  { form: "eventForm", list: "adminEvents", message: "eventMessage", endpoint: "/api/events", empty: "Nenhum evento publicado.", kind: "evento", editId: "eventId", titleId: "eventFormTitle", saveId: "saveEventBtn", cancelId: "cancelEventEditBtn", initialTitle: "Adicionar evento", initialButton: "Publicar evento" },
+  { form: "userForm", list: "adminUsers", message: "userMessage", endpoint: "/api/users", empty: "Nenhum usuário adicional cadastrado.", kind: "usuário", editId: "userId", titleId: "userFormTitle", saveId: "saveUserBtn", cancelId: "cancelUserEditBtn", initialTitle: "Adicionar usuário", initialButton: "Adicionar usuário" }
 ];
 
 function featureText(text) {
@@ -23,10 +23,11 @@ async function loadFeature(config) {
       <article class="feature-item">
         <div>
           <strong>${featureText(item.title || item.username)}</strong>
+          ${describeSchedule(item).map(line => `<p>${featureText(line)}</p>`).join("")}
           ${item.url ? `<p><a href="${featureText(item.url)}" target="_blank" rel="noopener noreferrer">Abrir link</a></p>` : ""}
         </div>
         <div class="row-actions">
-          ${config.kind === "usuário" ? `<button class="mini-btn" type="button" data-action="edit" data-id="${featureText(item.id)}">Editar</button>` : ""}
+          <button class="mini-btn" type="button" data-action="edit" data-id="${featureText(item.id)}">Editar</button>
           <button class="mini-btn delete" type="button" data-action="delete" data-id="${featureText(item.id)}">Excluir</button>
         </div>
       </article>
@@ -42,26 +43,26 @@ featureConfigs.forEach(config => {
   const list = document.getElementById(config.list);
   const isUser = config.kind === "usuário";
 
-  if (isUser) {
-    form.addEventListener("reset", () => {
-      document.getElementById("userId").value = "";
-      document.getElementById("userFormTitle").textContent = "Adicionar usuário";
+  form.addEventListener("reset", () => {
+    document.getElementById(config.editId).value = "";
+    document.getElementById(config.titleId).textContent = config.initialTitle;
+    document.getElementById(config.saveId).textContent = config.initialButton;
+    document.getElementById(config.cancelId).classList.add("hidden");
+    if (isUser) {
       document.getElementById("userPasswordLabel").textContent = "Senha";
       document.getElementById("userPasswordHelp").textContent = "Use pelo menos 8 caracteres.";
       document.getElementById("newUserPassword").required = true;
-      document.getElementById("saveUserBtn").textContent = "Adicionar usuário";
-      document.getElementById("cancelUserEditBtn").classList.add("hidden");
-      message.textContent = "";
-      message.className = "message";
-    });
-    document.getElementById("cancelUserEditBtn").addEventListener("click", () => form.reset());
-  }
+    }
+    message.textContent = "";
+    message.className = "message";
+  });
+  document.getElementById(config.cancelId).addEventListener("click", () => form.reset());
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const fields = new FormData(form);
-    const userId = isUser ? document.getElementById("userId").value : "";
-    const options = { method: userId ? "PUT" : "POST" };
+    const editId = document.getElementById(config.editId).value;
+    const options = { method: editId ? "PUT" : "POST" };
     if (config.kind === "resultado") {
       if (!fields.get("pdf").size) fields.delete("pdf");
       options.body = fields;
@@ -72,7 +73,7 @@ featureConfigs.forEach(config => {
     message.className = "message";
     message.textContent = "Salvando...";
     try {
-      const response = await fetch(userId ? `${config.endpoint}/${encodeURIComponent(userId)}` : config.endpoint, options);
+      const response = await fetch(editId ? `${config.endpoint}/${encodeURIComponent(editId)}` : config.endpoint, options);
       const data = await response.json();
       if (!response.ok) {
         message.textContent = data.error || "Não foi possível salvar.";
@@ -80,7 +81,7 @@ featureConfigs.forEach(config => {
       }
       form.reset();
       message.className = "message success";
-      message.textContent = userId ? "Usuário atualizado com sucesso." : "Salvo com sucesso.";
+      message.textContent = editId ? "Atualizado com sucesso." : "Salvo com sucesso.";
       await loadFeature(config);
     } catch {
       message.textContent = "Não foi possível salvar. Verifique a conexão.";
@@ -90,19 +91,29 @@ featureConfigs.forEach(config => {
   list.addEventListener("click", async event => {
     const button = event.target.closest("button[data-id]");
     if (!button) return;
-    if (isUser && button.dataset.action === "edit") {
-      const user = (config.items || []).find(item => item.id === button.dataset.id);
-      if (!user) return;
+    if (button.dataset.action === "edit") {
+      const item = (config.items || []).find(entry => entry.id === button.dataset.id);
+      if (!item) return;
       form.reset();
-      document.getElementById("userId").value = user.id;
-      document.getElementById("userName").value = user.username;
-      document.getElementById("userFormTitle").textContent = "Editar usuário";
-      document.getElementById("userPasswordLabel").textContent = "Nova senha (opcional)";
-      document.getElementById("userPasswordHelp").textContent = "Deixe em branco para manter a senha atual; uma nova senha encerra os outros acessos do usuário.";
-      document.getElementById("newUserPassword").required = false;
-      document.getElementById("saveUserBtn").textContent = "Salvar alterações";
-      document.getElementById("cancelUserEditBtn").classList.remove("hidden");
-      document.getElementById("userName").focus();
+      document.getElementById(config.editId).value = item.id;
+      document.getElementById(config.titleId).textContent = `Editar ${config.kind}`;
+      document.getElementById(config.saveId).textContent = "Salvar alterações";
+      document.getElementById(config.cancelId).classList.remove("hidden");
+      if (isUser) {
+        document.getElementById("userName").value = item.username;
+        document.getElementById("userPasswordLabel").textContent = "Nova senha (opcional)";
+        document.getElementById("userPasswordHelp").textContent = "Deixe em branco para manter a senha atual; uma nova senha encerra os outros acessos do usuário.";
+        document.getElementById("newUserPassword").required = false;
+        document.getElementById("userName").focus();
+      } else {
+        form.elements.namedItem("title").value = item.title;
+        form.elements.namedItem("url").value = item.url.startsWith("/uploads/") ? "" : item.url;
+        for (const field of ["registrationStart", "registrationEnd", "examDate"]) {
+          const input = form.elements.namedItem(field);
+          if (input) input.value = item[field] || "";
+        }
+        form.elements.namedItem("title").focus();
+      }
       return;
     }
     if (button.dataset.action !== "delete" || !confirm(`Excluir este ${config.kind}?`)) return;
@@ -116,7 +127,7 @@ featureConfigs.forEach(config => {
       }
       message.className = "message success";
       message.textContent = "Excluído com sucesso.";
-      if (isUser && document.getElementById("userId").value === button.dataset.id) {
+      if (document.getElementById(config.editId).value === button.dataset.id) {
         form.reset();
         message.className = "message success";
         message.textContent = "Excluído com sucesso.";
@@ -130,3 +141,4 @@ featureConfigs.forEach(config => {
 });
 
 document.addEventListener("dashboard-ready", () => featureConfigs.forEach(loadFeature));
+checkLogin();

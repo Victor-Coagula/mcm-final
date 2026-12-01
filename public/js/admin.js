@@ -42,6 +42,8 @@ async function checkLogin() {
 function showLogin() {
   changePasswordForm.reset();
   document.getElementById("userForm").reset();
+  document.getElementById("resultForm").reset();
+  document.getElementById("eventForm").reset();
   loginForm.reset();
   loginView.classList.remove("hidden");
   dashboardView.classList.add("hidden");
@@ -391,5 +393,3 @@ function resetForm() {
   formMessage.textContent = "";
   formMessage.className = "message";
 }
-
-checkLogin();

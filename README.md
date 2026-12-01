@@ -51,6 +51,8 @@ npm start
 
 No painel, use as abas **Publicações**, **Professores**, **Resultados dos exames**, **Eventos**, **Usuários** e **Senha**. Resultados aceitam um link HTTP/HTTPS ou um PDF de até 20 MB; eventos aceitam um link de inscrição. Resultados e eventos são públicos. Todos os usuários cadastrados podem gerenciar todo o painel, inclusive editar nomes e redefinir senhas dos demais usuários cadastrados; o usuário principal não aparece nessa lista. Cada usuário também pode alterar a própria senha mediante confirmação da senha atual.
 
+Nos resultados e eventos é possível informar as datas de início e término das inscrições; nos resultados também é possível informar a data do exame. As datas são opcionais e exibidas no site: elas não bloqueiam os links automaticamente. Use **Editar** para acrescentá-las a cadastros existentes.
+
 ## Publicar no Render
 
 Crie ou sincronize um Blueprint usando o `render.yaml` na raiz deste repositório. Ele configura o serviço Node.js com disco persistente de 1 GB: notícias, professores, usuários, resultados, eventos, links, PDFs e fotos enviados pelo painel ficam em `/var/data` e sobrevivem a reinícios e deploys. O disco requer um serviço pago e pode gerar cobrança adicional no Render.
