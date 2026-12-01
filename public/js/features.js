@@ -23,7 +23,7 @@ async function loadFeature(config) {
       <article class="feature-item">
         <div>
           <strong>${featureText(item.title || item.username)}</strong>
-          ${describeSchedule(item).map(line => `<p>${featureText(line)}</p>`).join("")}
+          ${describeSchedule(item, config.kind === "resultado").map(line => `<p>${featureText(line)}</p>`).join("")}
           ${item.url ? `<p><a href="${featureText(item.url)}" target="_blank" rel="noopener noreferrer">Abrir link</a></p>` : ""}
         </div>
         <div class="row-actions">

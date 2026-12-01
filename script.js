@@ -120,7 +120,7 @@ async function loadPublicLinks(endpoint, elementId, emptyMessage, action) {
     list.innerHTML = items.map(item => `
       <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="useful-link-card">
         <strong>${escapeHtml(item.title)}</strong>
-        ${describeSchedule(item).map(line => `<span>${escapeHtml(line)}</span>`).join("")}
+        ${describeSchedule(item, endpoint === "/api/results").map(line => `<span>${escapeHtml(line)}</span>`).join("")}
         <span>${action}</span>
       </a>
     `).join("");

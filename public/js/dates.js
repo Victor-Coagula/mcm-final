@@ -3,9 +3,12 @@ function formatCalendarDate(value) {
   return `${day}/${month}/${year}`;
 }
 
-function describeSchedule(item) {
+function describeSchedule(item, isResult) {
   const lines = [];
-  if (item.examDate) lines.push(`Exame: ${formatCalendarDate(item.examDate)}`);
+  if (isResult) {
+    if (item.examDate) lines.push(`Exame: ${formatCalendarDate(item.examDate)}`);
+    return lines;
+  }
   if (item.registrationStart && item.registrationEnd) {
     lines.push(`Inscrições: ${formatCalendarDate(item.registrationStart)} a ${formatCalendarDate(item.registrationEnd)}`);
   } else if (item.registrationStart) {

@@ -214,7 +214,7 @@ function validDate(value) {
 }
 
 function readDates(body, includeExam) {
-  const fields = includeExam ? ["registrationStart", "registrationEnd", "examDate"] : ["registrationStart", "registrationEnd"];
+  const fields = includeExam ? ["examDate"] : ["registrationStart", "registrationEnd"];
   const dates = {};
   for (const field of fields) {
     const value = body[field] === undefined ? "" : body[field];
@@ -267,7 +267,7 @@ function saveResult(req, res) {
     return res.status(400).json({ error: "O arquivo enviado não é um PDF válido." });
   }
 
-  const result = { id: previous ? previous.id : crypto.randomUUID(), title, url: keepPdf ? previous.url : url, ...dateResult.dates };
+  const result = { ...previous, id: previous ? previous.id : crypto.randomUUID(), title, url: keepPdf ? previous.url : url, ...dateResult.dates };
   let pdfPath;
   if (req.file) {
     const filename = `resultado-${crypto.randomUUID()}.pdf`;
