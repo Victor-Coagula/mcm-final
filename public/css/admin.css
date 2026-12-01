@@ -49,6 +49,9 @@ small { color: #777; font-weight: 400; }
 .admin-tab-panel[hidden] { display: none; }
 .settings-card { position: static; max-width: 760px; }
 .settings-card > p { color: #707070; }
+.feature-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px; border: 1px solid #ddd; border-left: 4px solid var(--red); background: #f5f5f5; overflow-wrap: anywhere; }
+.feature-item p { margin: 4px 0 0; }
+.feature-item a { color: var(--red); text-decoration: underline; }
 
 @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } .editor-card { position: static; } }
 @media (max-width: 620px) { .admin-top-inner { min-height: 68px; } .dashboard-header { align-items: stretch; flex-direction: column; } .admin-post { grid-template-columns: 70px 1fr; } .admin-thumb { width: 70px; height: 70px; } .row-actions { grid-column: 1 / -1; flex-direction: row; } .admin-tab { padding: 10px 12px; font-size: .82rem; } }

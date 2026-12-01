@@ -50,6 +50,7 @@ function showDashboard() {
   loadPosts();
   loadTeachers();
   loadFormsLink();
+  document.dispatchEvent(new Event("dashboard-ready"));
 }
 
 document.querySelectorAll(".admin-tab").forEach(button => {

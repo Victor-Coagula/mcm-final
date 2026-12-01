@@ -50,7 +50,10 @@
       <nav class="admin-tabs" aria-label="Seções administrativas">
         <button class="admin-tab active" type="button" data-tab="posts" aria-selected="true">Publicações</button>
         <button class="admin-tab" type="button" data-tab="teachers" aria-selected="false">Professores</button>
-        <button class="admin-tab" type="button" data-tab="forms" aria-selected="false">Link do Google Forms</button>
+        <button class="admin-tab" type="button" data-tab="forms" aria-selected="false">Link dos professores</button>
+        <button class="admin-tab" type="button" data-tab="results" aria-selected="false">Resultados dos exames</button>
+        <button class="admin-tab" type="button" data-tab="events" aria-selected="false">Eventos</button>
+        <button class="admin-tab" type="button" data-tab="users" aria-selected="false">Usuários</button>
       </nav>
 
       <section id="postsTab" class="admin-tab-panel">
@@ -112,8 +115,61 @@
           </form>
         </section>
       </section>
+
+      <section id="resultsTab" class="admin-tab-panel hidden">
+        <div class="dashboard-grid">
+          <section class="editor-card">
+            <div class="card-kicker">Conteúdo público</div>
+            <h2>Resultados dos exames</h2>
+            <p>Adicione um link ou envie um PDF. Os resultados ficam disponíveis para todos os visitantes.</p>
+            <form id="resultForm">
+              <label>Título<input name="title" placeholder="Ex.: Exame de graduação" required maxlength="200" /></label>
+              <label>Link do resultado<input name="url" type="url" placeholder="https://..." /></label>
+              <label>Ou arquivo PDF<input name="pdf" type="file" accept=".pdf,application/pdf" /><small>Envie um link ou um PDF de até 20 MB.</small></label>
+              <button class="btn btn-red" type="submit">Publicar resultado</button>
+              <p id="resultMessage" class="message" aria-live="polite"></p>
+            </form>
+          </section>
+          <section class="list-card"><h2>Resultados publicados</h2><div id="adminResults" class="admin-posts"></div></section>
+        </div>
+      </section>
+
+      <section id="eventsTab" class="admin-tab-panel hidden">
+        <div class="dashboard-grid">
+          <section class="editor-card">
+            <div class="card-kicker">Inscrições</div>
+            <h2>Adicionar evento</h2>
+            <p>O nome e o link de inscrição serão exibidos no site.</p>
+            <form id="eventForm">
+              <label>Nome do evento<input name="title" placeholder="Ex.: Campeonato MCM" required maxlength="200" /></label>
+              <label>Link de inscrição<input name="url" type="url" placeholder="https://..." required /></label>
+              <button class="btn btn-red" type="submit">Publicar evento</button>
+              <p id="eventMessage" class="message" aria-live="polite"></p>
+            </form>
+          </section>
+          <section class="list-card"><h2>Eventos publicados</h2><div id="adminEvents" class="admin-posts"></div></section>
+        </div>
+      </section>
+
+      <section id="usersTab" class="admin-tab-panel hidden">
+        <div class="dashboard-grid">
+          <section class="editor-card">
+            <div class="card-kicker">Acesso ao painel</div>
+            <h2>Adicionar usuário</h2>
+            <p>Todos os usuários têm acesso completo, inclusive para cadastrar e excluir outros usuários.</p>
+            <form id="userForm">
+              <label>Usuário<input name="username" minlength="3" maxlength="50" autocomplete="off" required /></label>
+              <label>Senha<input name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required /><small>Use pelo menos 8 caracteres.</small></label>
+              <button class="btn btn-red" type="submit">Adicionar usuário</button>
+              <p id="userMessage" class="message" aria-live="polite"></p>
+            </form>
+          </section>
+          <section class="list-card"><h2>Usuários cadastrados</h2><p>O usuário principal é configurado no Render e não aparece nesta lista.</p><div id="adminUsers" class="admin-posts"></div></section>
+        </div>
+      </section>
     </section>
   </main>
   <script src="/js/admin.js"></script>
+  <script src="/js/features.js"></script>
 </body>
 </html>

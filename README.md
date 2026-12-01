@@ -50,11 +50,11 @@ $env:SESSION_SECRET = "uma-chave-aleatoria-longa"
 npm start
 ```
 
-No painel, use as abas **Publicações**, **Professores** e **Link do Google Forms**. O cadastro de professores inclui foto, nome, graduação e descrição. O portfólio em PDF fica disponível na página inicial dentro de um visualizador com moldura de livro.
+No painel, use as abas **Publicações**, **Professores**, **Link dos professores**, **Resultados dos exames**, **Eventos** e **Usuários**. Resultados aceitam um link HTTP/HTTPS ou um PDF de até 20 MB; eventos aceitam um link de inscrição. Resultados e eventos são públicos. Todos os usuários cadastrados podem gerenciar todo o painel, inclusive os demais usuários. O login principal continua configurado pelas variáveis do ambiente.
 
 ## Publicar no Render
 
-Crie ou sincronize um Blueprint usando o `render.yaml` na raiz deste repositório. Ele configura o serviço Node.js com disco persistente de 1 GB: notícias, professores, link do Google Forms e fotos enviadas pelo painel ficam em `/var/data` e sobrevivem a reinícios e deploys. O disco requer um serviço pago e pode gerar cobrança adicional no Render.
+Crie ou sincronize um Blueprint usando o `render.yaml` na raiz deste repositório. Ele configura o serviço Node.js com disco persistente de 1 GB: notícias, professores, usuários, resultados, eventos, links, PDFs e fotos enviados pelo painel ficam em `/var/data` e sobrevivem a reinícios e deploys. O disco requer um serviço pago e pode gerar cobrança adicional no Render.
 
 Configure `ADMIN_USER` e `ADMIN_PASSWORD` como segredos no Render; `SESSION_SECRET` é gerado pelo Blueprint. Na primeira inicialização do disco, os arquivos JSON iniciais do repositório são copiados para o armazenamento persistente.
 

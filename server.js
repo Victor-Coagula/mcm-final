@@ -16,6 +16,9 @@ const IS_PRODUCTION = process.env.NODE_ENV === "production";
 const DATA_FILE = path.join(DATA_DIR, "posts.json");
 const TEACHERS_FILE = path.join(DATA_DIR, "teachers.json");
 const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
+const USERS_FILE = path.join(DATA_DIR, "users.json");
+const RESULTS_FILE = path.join(DATA_DIR, "results.json");
+const EVENTS_FILE = path.join(DATA_DIR, "events.json");
 
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -51,6 +54,25 @@ initializeDataFile(DATA_FILE, JSON.stringify([
   ], null, 2));
 initializeDataFile(TEACHERS_FILE, "[]");
 initializeDataFile(SETTINGS_FILE, JSON.stringify({ googleFormsUrl: "" }, null, 2));
+initializeDataFile(USERS_FILE, "[]");
+initializeDataFile(RESULTS_FILE, "[]");
+initializeDataFile(EVENTS_FILE, "[]");
+
+function readList(file) {
+  return JSON.parse(fs.readFileSync(file, "utf-8"));
+}
+
+function saveList(file, items) {
+  fs.writeFileSync(file, JSON.stringify(items, null, 2));
+}
+
+function normalizeUsername(username) {
+  return username.toLowerCase();
+}
+
+function hashPassword(password, salt) {
+  return crypto.scryptSync(password, salt, 64).toString("hex");
+}
 
 function readPosts() {
   return JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
@@ -130,9 +152,132 @@ app.get("/script.js", (_, res) => {
 });
 
 function requireAuth(req, res, next) {
-  if (req.session && req.session.loggedIn) return next();
+  if (req.session && req.session.loggedIn &&
+      (req.session.owner || readList(USERS_FILE).some(user => user.id === req.session.userId))) return next();
   res.status(401).json({ error: "Não autorizado" });
 }
+
+function validWebUrl(value) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter: (_, file, cb) => {
+    if (path.extname(file.originalname).toLowerCase() === ".pdf" && file.mimetype === "application/pdf") cb(null, true);
+    else cb(new Error("Envie um arquivo PDF válido."));
+  }
+});
+
+app.get("/api/results", (req, res) => res.json(readList(RESULTS_FILE)));
+app.get("/api/events", (req, res) => res.json(readList(EVENTS_FILE)));
+
+app.post("/api/results", requireAuth, pdfUpload.single("pdf"), (req, res) => {
+  const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
+  const url = typeof req.body.url === "string" ? req.body.url.trim() : "";
+  if (!title || Boolean(url) === Boolean(req.file)) {
+    return res.status(400).json({ error: "Informe o título e escolha um link ou um PDF." });
+  }
+  if (url && !validWebUrl(url)) {
+    return res.status(400).json({ error: "Informe um link HTTP ou HTTPS válido." });
+  }
+  if (req.file && req.file.buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+    return res.status(400).json({ error: "O arquivo enviado não é um PDF válido." });
+  }
+
+  const result = { id: crypto.randomUUID(), title, url };
+  let pdfPath;
+  if (req.file) {
+    const filename = `resultado-${crypto.randomUUID()}.pdf`;
+    pdfPath = path.join(UPLOAD_DIR, filename);
+    fs.writeFileSync(pdfPath, req.file.buffer, { flag: "wx" });
+    result.url = `/uploads/${filename}`;
+  }
+  try {
+    const results = readList(RESULTS_FILE);
+    results.push(result);
+    saveList(RESULTS_FILE, results);
+  } catch (error) {
+    if (pdfPath) fs.unlinkSync(pdfPath);
+    throw error;
+  }
+  res.status(201).json(result);
+});
+
+app.delete("/api/results/:id", requireAuth, (req, res) => {
+  const results = readList(RESULTS_FILE);
+  const index = results.findIndex(item => item.id === req.params.id);
+  if (index < 0) return res.status(404).json({ error: "Resultado não encontrado." });
+  const [result] = results.splice(index, 1);
+  saveList(RESULTS_FILE, results);
+  if (/^\/uploads\/resultado-[0-9a-f-]+\.pdf$/.test(result.url)) {
+    const file = path.join(UPLOAD_DIR, path.basename(result.url));
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+  }
+  res.json({ ok: true });
+});
+
+app.post("/api/events", requireAuth, (req, res) => {
+  const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
+  const url = typeof req.body.url === "string" ? req.body.url.trim() : "";
+  if (!title || !validWebUrl(url)) {
+    return res.status(400).json({ error: "Informe o nome do evento e um link HTTP ou HTTPS válido." });
+  }
+  const event = { id: crypto.randomUUID(), title, url };
+  const events = readList(EVENTS_FILE);
+  events.push(event);
+  saveList(EVENTS_FILE, events);
+  res.status(201).json(event);
+});
+
+app.delete("/api/events/:id", requireAuth, (req, res) => {
+  const events = readList(EVENTS_FILE);
+  const index = events.findIndex(item => item.id === req.params.id);
+  if (index < 0) return res.status(404).json({ error: "Evento não encontrado." });
+  events.splice(index, 1);
+  saveList(EVENTS_FILE, events);
+  res.json({ ok: true });
+});
+
+app.get("/api/users", requireAuth, (req, res) => {
+  res.json(readList(USERS_FILE).map(({ id, username }) => ({ id, username })));
+});
+
+app.post("/api/users", requireAuth, (req, res) => {
+  const username = typeof req.body.username === "string" ? req.body.username.trim() : "";
+  const password = typeof req.body.password === "string" ? req.body.password : "";
+  if (!/^[\p{L}\p{N}_.-]{3,50}$/u.test(username) || password.length < 8 || password.length > 200) {
+    return res.status(400).json({ error: "Use um usuário de 3 a 50 letras, números, ponto, hífen ou sublinhado e uma senha de 8 a 200 caracteres." });
+  }
+  const users = readList(USERS_FILE);
+  if (normalizeUsername(username) === normalizeUsername(ADMIN_USER) ||
+      users.some(user => normalizeUsername(user.username) === normalizeUsername(username))) {
+    return res.status(409).json({ error: "Este usuário já existe." });
+  }
+  const salt = crypto.randomBytes(16).toString("hex");
+  const user = { id: crypto.randomUUID(), username, salt, passwordHash: hashPassword(password, salt) };
+  users.push(user);
+  saveList(USERS_FILE, users);
+  res.status(201).json({ id: user.id, username: user.username });
+});
+
+app.delete("/api/users/:id", requireAuth, (req, res) => {
+  const users = readList(USERS_FILE);
+  const index = users.findIndex(user => user.id === req.params.id);
+  if (index < 0) return res.status(404).json({ error: "Usuário não encontrado." });
+  if (req.session.userId === req.params.id) {
+    return res.status(400).json({ error: "Você não pode excluir seu próprio usuário." });
+  }
+  users.splice(index, 1);
+  saveList(USERS_FILE, users);
+  res.json({ ok: true });
+});
 
 app.get("/api/posts", (req, res) => {
   const posts = readPosts().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -238,12 +383,24 @@ app.delete("/api/teachers/:id", requireAuth, (req, res) => {
 
 app.post("/api/login", (req, res) => {
   const { username, password } = req.body;
-  if (username === ADMIN_USER && password === ADMIN_PASSWORD) {
-    req.session.loggedIn = true;
-    req.session.username = username;
-    return res.json({ ok: true, username });
+  if (typeof username !== "string" || typeof password !== "string" || password.length > 200) {
+    return res.status(401).json({ error: "Usuário ou senha inválidos" });
   }
-  res.status(401).json({ error: "Usuário ou senha inválidos" });
+  const owner = username === ADMIN_USER && password === ADMIN_PASSWORD;
+  const user = readList(USERS_FILE).find(item => normalizeUsername(item.username) === normalizeUsername(username.trim()));
+  const matches = user && crypto.timingSafeEqual(
+    Buffer.from(hashPassword(password, user.salt), "hex"),
+    Buffer.from(user.passwordHash, "hex")
+  );
+  if (!owner && !matches) return res.status(401).json({ error: "Usuário ou senha inválidos" });
+  req.session.regenerate(error => {
+    if (error) return res.status(500).json({ error: "Não foi possível iniciar a sessão." });
+    req.session.loggedIn = true;
+    req.session.owner = owner;
+    req.session.userId = owner ? null : user.id;
+    req.session.username = owner ? ADMIN_USER : user.username;
+    res.json({ ok: true, username: req.session.username });
+  });
 });
 
 app.post("/api/logout", (req, res) => {
@@ -251,9 +408,11 @@ app.post("/api/logout", (req, res) => {
 });
 
 app.get("/api/me", (req, res) => {
+  const active = Boolean(req.session && req.session.loggedIn &&
+    (req.session.owner || readList(USERS_FILE).some(user => user.id === req.session.userId)));
   res.json({
-    loggedIn: Boolean(req.session && req.session.loggedIn),
-    username: req.session?.username || null
+    loggedIn: active,
+    username: active ? req.session.username : null
   });
 });
 

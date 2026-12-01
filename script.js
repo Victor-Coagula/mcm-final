@@ -122,9 +122,31 @@ async function loadTeacherFormLink() {
   }
 }
 
+async function loadPublicLinks(endpoint, elementId, emptyMessage, action) {
+  const list = document.getElementById(elementId);
+  try {
+    const response = await fetch(endpoint);
+    if (!response.ok) throw new Error("Falha ao carregar.");
+    const items = await response.json();
+    if (!items.length) {
+      list.innerHTML = `<p class="empty">${emptyMessage}</p>`;
+      return;
+    }
+    list.innerHTML = items.map(item => `
+      <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="useful-link-card">
+        <strong>${escapeHtml(item.title)}</strong><span>${action}</span>
+      </a>
+    `).join("");
+  } catch {
+    list.textContent = "Não foi possível carregar as informações.";
+  }
+}
+
 searchInput.addEventListener("input", renderPosts);
 categoryFilter.addEventListener("change", renderPosts);
 
 loadPosts();
 loadTeachers();
 loadTeacherFormLink();
+loadPublicLinks("/api/results", "resultsList", "Nenhum resultado publicado ainda.", "Ver resultado");
+loadPublicLinks("/api/events", "eventsList", "Nenhum evento publicado ainda.", "Fazer inscrição");
