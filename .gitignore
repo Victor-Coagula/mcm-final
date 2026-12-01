@@ -2,3 +2,5 @@ node_modules/
 public/uploads/
 .env
 data/users.json
+data/owner-password.json
+data/.credentials-*.tmp

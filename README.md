@@ -13,8 +13,7 @@ meu-site/
 ├── server.js
 ├── data/
 │   ├── posts.json
-│   ├── teachers.json
-│   └── settings.json
+│   └── teachers.json
 └── public/
     ├── admin.html
     ├── imagens/
@@ -50,13 +49,13 @@ $env:SESSION_SECRET = "uma-chave-aleatoria-longa"
 npm start
 ```
 
-No painel, use as abas **Publicações**, **Professores**, **Link dos professores**, **Resultados dos exames**, **Eventos** e **Usuários**. Resultados aceitam um link HTTP/HTTPS ou um PDF de até 20 MB; eventos aceitam um link de inscrição. Resultados e eventos são públicos. Todos os usuários cadastrados podem gerenciar todo o painel, inclusive os demais usuários. O login principal continua configurado pelas variáveis do ambiente.
+No painel, use as abas **Publicações**, **Professores**, **Resultados dos exames**, **Eventos**, **Usuários** e **Senha**. Resultados aceitam um link HTTP/HTTPS ou um PDF de até 20 MB; eventos aceitam um link de inscrição. Resultados e eventos são públicos. Todos os usuários cadastrados podem gerenciar todo o painel, inclusive os demais usuários. Cada usuário pode alterar a própria senha mediante confirmação da senha atual.
 
 ## Publicar no Render
 
 Crie ou sincronize um Blueprint usando o `render.yaml` na raiz deste repositório. Ele configura o serviço Node.js com disco persistente de 1 GB: notícias, professores, usuários, resultados, eventos, links, PDFs e fotos enviados pelo painel ficam em `/var/data` e sobrevivem a reinícios e deploys. O disco requer um serviço pago e pode gerar cobrança adicional no Render.
 
-Configure `ADMIN_USER` e `ADMIN_PASSWORD` como segredos no Render; `SESSION_SECRET` é gerado pelo Blueprint. Na primeira inicialização do disco, os arquivos JSON iniciais do repositório são copiados para o armazenamento persistente.
+Configure `ADMIN_USER` e `ADMIN_PASSWORD` como segredos no Render; `SESSION_SECRET` é gerado pelo Blueprint. Na primeira inicialização do disco, os arquivos JSON iniciais do repositório são copiados para o armazenamento persistente. `ADMIN_PASSWORD` define a senha inicial do usuário principal. Após a alteração no painel, a senha protegida no disco persistente passa a prevalecer sobre esse valor, inclusive após deploys; guarde backups seguros do disco.
 
 ## Onde editar
 
@@ -64,7 +63,6 @@ Configure `ADMIN_USER` e `ADMIN_PASSWORD` como segredos no Render; `SESSION_SECR
 - `style.css`: visual e responsividade da página pública.
 - `script.js`: notícias, busca e filtro.
 - `data/teachers.json`: professores cadastrados.
-- `data/settings.json`: link público do Google Forms.
 - `public/admin.html`: painel administrativo.
 - `public/css/admin.css` e `public/js/admin.js`: visual e comportamento do painel.
 - `server.js`: API, login e upload de fotos.

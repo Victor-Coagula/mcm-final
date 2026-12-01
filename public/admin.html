@@ -28,7 +28,8 @@
       <p>Gerencie as notícias e publicações da MCM Taekwondo desde 1989.</p>
       <form id="loginForm">
         <label>Usuário<input id="username" name="username" autocomplete="username" required /></label>
-        <label>Senha<input id="password" name="password" type="password" autocomplete="current-password" required /></label>
+        <label for="password">Senha</label>
+        <div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required /><button class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <button class="btn btn-red full" type="submit">Entrar no painel</button>
         <p id="loginMessage" class="message"></p>
       </form>
@@ -50,10 +51,10 @@
       <nav class="admin-tabs" aria-label="Seções administrativas">
         <button class="admin-tab active" type="button" data-tab="posts" aria-selected="true">Publicações</button>
         <button class="admin-tab" type="button" data-tab="teachers" aria-selected="false">Professores</button>
-        <button class="admin-tab" type="button" data-tab="forms" aria-selected="false">Link dos professores</button>
         <button class="admin-tab" type="button" data-tab="results" aria-selected="false">Resultados dos exames</button>
         <button class="admin-tab" type="button" data-tab="events" aria-selected="false">Eventos</button>
         <button class="admin-tab" type="button" data-tab="users" aria-selected="false">Usuários</button>
+        <button class="admin-tab" type="button" data-tab="password" aria-selected="false">Senha</button>
       </nav>
 
       <section id="postsTab" class="admin-tab-panel">
@@ -103,19 +104,6 @@
         </div>
       </section>
 
-      <section id="formsTab" class="admin-tab-panel hidden">
-        <section class="editor-card settings-card">
-          <div class="card-kicker">Inscrições e contato</div>
-          <h2>Link do Google Forms</h2>
-          <p>Cadastre o link para exibir um botão na seção de professores do site.</p>
-          <form id="formsLinkForm">
-            <label>Link público do formulário<input id="googleFormsUrl" type="url" placeholder="https://docs.google.com/forms/..." /></label>
-            <div class="form-actions"><button class="btn btn-red" type="submit">Salvar link</button><button id="clearFormsLinkBtn" class="btn ghost" type="button">Remover link</button></div>
-            <p id="formsLinkMessage" class="message"></p>
-          </form>
-        </section>
-      </section>
-
       <section id="resultsTab" class="admin-tab-panel hidden">
         <div class="dashboard-grid">
           <section class="editor-card">
@@ -159,13 +147,34 @@
             <p>Todos os usuários têm acesso completo, inclusive para cadastrar e excluir outros usuários.</p>
             <form id="userForm">
               <label>Usuário<input name="username" minlength="3" maxlength="50" autocomplete="off" required /></label>
-              <label>Senha<input name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required /><small>Use pelo menos 8 caracteres.</small></label>
+              <label for="newUserPassword">Senha</label>
+              <div class="password-field"><input id="newUserPassword" name="password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required /><button class="password-toggle" type="button" aria-label="Mostrar senha" aria-controls="newUserPassword" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+              <small>Use pelo menos 8 caracteres.</small>
               <button class="btn btn-red" type="submit">Adicionar usuário</button>
               <p id="userMessage" class="message" aria-live="polite"></p>
             </form>
           </section>
           <section class="list-card"><h2>Usuários cadastrados</h2><p>O usuário principal é configurado no Render e não aparece nesta lista.</p><div id="adminUsers" class="admin-posts"></div></section>
         </div>
+      </section>
+
+      <section id="passwordTab" class="admin-tab-panel hidden">
+            <section class="editor-card settings-card">
+              <div class="card-kicker">Segurança</div>
+              <h2>Alterar minha senha</h2>
+              <p>Informe sua senha atual e escolha uma nova senha. Outros acessos desta conta serão encerrados.</p>
+              <form id="changePasswordForm">
+                <label for="currentPassword">Senha atual</label>
+                <div class="password-field"><input id="currentPassword" name="currentPassword" type="password" maxlength="200" autocomplete="current-password" required /><button class="password-toggle" type="button" aria-label="Mostrar senha atual" aria-controls="currentPassword" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+                <label for="newPassword">Nova senha</label>
+                <div class="password-field"><input id="newPassword" name="newPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required /><button class="password-toggle" type="button" aria-label="Mostrar nova senha" aria-controls="newPassword" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+                <label for="confirmPassword">Confirmar nova senha</label>
+                <div class="password-field"><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required /><button class="password-toggle" type="button" aria-label="Mostrar confirmação de senha" aria-controls="confirmPassword" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+                <p><small>Use de 8 a 200 caracteres.</small></p>
+                <button class="btn btn-red" type="submit">Alterar senha</button>
+                <p id="changePasswordMessage" class="message" aria-live="polite"></p>
+              </form>
+            </section>
       </section>
     </section>
   </main>

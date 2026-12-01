@@ -49,6 +49,13 @@ small { color: #777; font-weight: 400; }
 .admin-tab-panel[hidden] { display: none; }
 .settings-card { position: static; max-width: 760px; }
 .settings-card > p { color: #707070; }
+.password-field { display: flex; align-items: stretch; margin-top: -10px; }
+.password-field input { border-radius: 8px 0 0 8px; min-width: 0; }
+.password-toggle { display: grid; place-items: center; flex: 0 0 48px; border: 1px solid #ccc; border-left: 0; border-radius: 0 8px 8px 0; background: #f5f5f5; color: #333; cursor: pointer; }
+.password-toggle:hover { background: #e5e5e5; }
+.password-toggle:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.password-toggle[aria-pressed="true"] { color: var(--red); }
+.password-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .feature-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px; border: 1px solid #ddd; border-left: 4px solid var(--red); background: #f5f5f5; overflow-wrap: anywhere; }
 .feature-item p { margin: 4px 0 0; }
 .feature-item a { color: var(--red); text-decoration: underline; }

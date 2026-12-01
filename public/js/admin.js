@@ -13,8 +13,8 @@ const teacherFormMessage = document.getElementById("teacherFormMessage");
 const adminTeachers = document.getElementById("adminTeachers");
 const currentTeacherImageBox = document.getElementById("currentTeacherImageBox");
 const currentTeacherImage = document.getElementById("currentTeacherImage");
-const formsLinkForm = document.getElementById("formsLinkForm");
-const formsLinkMessage = document.getElementById("formsLinkMessage");
+const changePasswordForm = document.getElementById("changePasswordForm");
+const changePasswordMessage = document.getElementById("changePasswordMessage");
 
 let posts = [];
 let teachers = [];
@@ -40,6 +40,9 @@ async function checkLogin() {
 }
 
 function showLogin() {
+  changePasswordForm.reset();
+  document.getElementById("userForm").reset();
+  loginForm.reset();
   loginView.classList.remove("hidden");
   dashboardView.classList.add("hidden");
 }
@@ -49,9 +52,55 @@ function showDashboard() {
   dashboardView.classList.remove("hidden");
   loadPosts();
   loadTeachers();
-  loadFormsLink();
   document.dispatchEvent(new Event("dashboard-ready"));
 }
+
+document.querySelectorAll(".password-toggle").forEach(button => {
+  const input = document.getElementById(button.getAttribute("aria-controls"));
+  const label = button.getAttribute("aria-label").replace(/^Mostrar /, "");
+  function setVisibility(visible) {
+    input.type = visible ? "text" : "password";
+    button.setAttribute("aria-pressed", String(visible));
+    button.setAttribute("aria-label", `${visible ? "Ocultar" : "Mostrar"} ${label}`);
+  }
+  button.addEventListener("click", () => setVisibility(input.type === "password"));
+  input.form.addEventListener("reset", () => setVisibility(false));
+});
+
+changePasswordForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const currentPassword = document.getElementById("currentPassword").value;
+  const newPassword = document.getElementById("newPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+  changePasswordMessage.className = "message";
+  if (newPassword !== confirmPassword) {
+    changePasswordMessage.textContent = "As novas senhas não coincidem.";
+    return;
+  }
+  changePasswordMessage.textContent = "Salvando...";
+  try {
+    const response = await fetch("/api/password", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      if (response.status === 401) {
+        showLogin();
+        loginMessage.textContent = "Sua sessão expirou. Entre novamente.";
+        return;
+      }
+      changePasswordMessage.textContent = data.error || "Não foi possível alterar a senha.";
+      return;
+    }
+    changePasswordForm.reset();
+    changePasswordMessage.className = "message success";
+    changePasswordMessage.textContent = "Senha alterada com sucesso.";
+  } catch {
+    changePasswordMessage.textContent = "Não foi possível alterar a senha. Verifique a conexão.";
+  }
+});
 
 document.querySelectorAll(".admin-tab").forEach(button => {
   button.addEventListener("click", () => {
@@ -217,45 +266,6 @@ function resetTeacherForm() {
   currentTeacherImageBox.classList.add("hidden");
   teacherFormMessage.textContent = "";
   teacherFormMessage.className = "message";
-}
-
-async function loadFormsLink() {
-  try {
-    const res = await fetch("/api/settings");
-    const settings = await res.json();
-    document.getElementById("googleFormsUrl").value = settings.googleFormsUrl || "";
-  } catch {
-    formsLinkMessage.textContent = "Não foi possível carregar o link configurado.";
-  }
-}
-
-formsLinkForm.addEventListener("submit", saveFormsLink);
-document.getElementById("clearFormsLinkBtn").addEventListener("click", () => {
-  document.getElementById("googleFormsUrl").value = "";
-  saveFormsLink();
-});
-
-async function saveFormsLink(event) {
-  if (event) event.preventDefault();
-  formsLinkMessage.className = "message";
-  formsLinkMessage.textContent = "Salvando...";
-  try {
-    const res = await fetch("/api/settings", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ googleFormsUrl: document.getElementById("googleFormsUrl").value })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      if (res.status === 401) return showLogin();
-      formsLinkMessage.textContent = data.error || "Erro ao salvar o link.";
-      return;
-    }
-    formsLinkMessage.className = "message success";
-    formsLinkMessage.textContent = data.googleFormsUrl ? "Link salvo!" : "Link removido.";
-  } catch {
-    formsLinkMessage.textContent = "Não foi possível salvar o link.";
-  }
 }
 
 function renderPosts() {

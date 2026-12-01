@@ -15,8 +15,8 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, "data
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 const DATA_FILE = path.join(DATA_DIR, "posts.json");
 const TEACHERS_FILE = path.join(DATA_DIR, "teachers.json");
-const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
+const OWNER_PASSWORD_FILE = path.join(DATA_DIR, "owner-password.json");
 const RESULTS_FILE = path.join(DATA_DIR, "results.json");
 const EVENTS_FILE = path.join(DATA_DIR, "events.json");
 
@@ -53,7 +53,6 @@ initializeDataFile(DATA_FILE, JSON.stringify([
     }
   ], null, 2));
 initializeDataFile(TEACHERS_FILE, "[]");
-initializeDataFile(SETTINGS_FILE, JSON.stringify({ googleFormsUrl: "" }, null, 2));
 initializeDataFile(USERS_FILE, "[]");
 initializeDataFile(RESULTS_FILE, "[]");
 initializeDataFile(EVENTS_FILE, "[]");
@@ -74,6 +73,42 @@ function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString("hex");
 }
 
+function saveCredentials(file, data) {
+  const tempFile = path.join(DATA_DIR, `.credentials-${crypto.randomUUID()}.tmp`);
+  try {
+    fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), { mode: 0o600, flag: "wx" });
+    fs.renameSync(tempFile, file);
+  } finally {
+    if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+  }
+}
+
+function ownerCredentials() {
+  if (!fs.existsSync(OWNER_PASSWORD_FILE)) return null;
+  const credentials = JSON.parse(fs.readFileSync(OWNER_PASSWORD_FILE, "utf-8"));
+  return credentials.username === ADMIN_USER ? credentials : null;
+}
+
+function passwordMatches(password, credentials) {
+  const candidate = Buffer.from(hashPassword(password, credentials.salt), "hex");
+  const expected = Buffer.from(credentials.passwordHash, "hex");
+  return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
+}
+
+function ownerPasswordVersion() {
+  const credentials = ownerCredentials();
+  return credentials ? credentials.passwordHash : crypto.createHash("sha256").update(ADMIN_PASSWORD).digest("hex");
+}
+
+function isSessionActive(req) {
+  if (!req.session || !req.session.loggedIn) return false;
+  if (req.session.owner) {
+    return req.session.username === ADMIN_USER && req.session.passwordVersion === ownerPasswordVersion();
+  }
+  const user = readList(USERS_FILE).find(item => item.id === req.session.userId);
+  return Boolean(user && req.session.passwordVersion === user.passwordHash);
+}
+
 function readPosts() {
   return JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
 }
@@ -84,10 +119,6 @@ function readTeachers() {
 
 function saveTeachers(teachers) {
   fs.writeFileSync(TEACHERS_FILE, JSON.stringify(teachers, null, 2));
-}
-
-function readSettings() {
-  return JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf-8"));
 }
 
 function savePosts(posts) {
@@ -152,8 +183,7 @@ app.get("/script.js", (_, res) => {
 });
 
 function requireAuth(req, res, next) {
-  if (req.session && req.session.loggedIn &&
-      (req.session.owner || readList(USERS_FILE).some(user => user.id === req.session.userId))) return next();
+  if (isSessionActive(req)) return next();
   res.status(401).json({ error: "Não autorizado" });
 }
 
@@ -288,35 +318,6 @@ app.get("/api/teachers", (req, res) => {
   res.json(readTeachers());
 });
 
-app.get("/api/settings", (req, res) => {
-  res.json({ googleFormsUrl: readSettings().googleFormsUrl || "" });
-});
-
-app.put("/api/settings", requireAuth, (req, res) => {
-  const googleFormsUrl = (req.body.googleFormsUrl || "").trim();
-
-  if (googleFormsUrl) {
-    let parsedUrl;
-    try {
-      parsedUrl = new URL(googleFormsUrl);
-    } catch {
-      return res.status(400).json({ error: "Informe um link válido do Google Forms." });
-    }
-
-    const isGoogleForms =
-      parsedUrl.protocol === "https:" &&
-      ((parsedUrl.hostname === "docs.google.com" && parsedUrl.pathname.startsWith("/forms/")) ||
-        parsedUrl.hostname === "forms.gle");
-    if (!isGoogleForms) {
-      return res.status(400).json({ error: "Use um link HTTPS do Google Forms." });
-    }
-  }
-
-  const settings = { ...readSettings(), googleFormsUrl };
-  fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
-  res.json({ googleFormsUrl: settings.googleFormsUrl });
-});
-
 app.post("/api/teachers", requireAuth, upload.single("image"), (req, res) => {
   const name = (req.body.name || "").trim();
   const graduation = (req.body.graduation || "").trim();
@@ -386,12 +387,11 @@ app.post("/api/login", (req, res) => {
   if (typeof username !== "string" || typeof password !== "string" || password.length > 200) {
     return res.status(401).json({ error: "Usuário ou senha inválidos" });
   }
-  const owner = username === ADMIN_USER && password === ADMIN_PASSWORD;
+  const credentials = ownerCredentials();
+  const owner = username === ADMIN_USER &&
+    (credentials ? passwordMatches(password, credentials) : password === ADMIN_PASSWORD);
   const user = readList(USERS_FILE).find(item => normalizeUsername(item.username) === normalizeUsername(username.trim()));
-  const matches = user && crypto.timingSafeEqual(
-    Buffer.from(hashPassword(password, user.salt), "hex"),
-    Buffer.from(user.passwordHash, "hex")
-  );
+  const matches = user && passwordMatches(password, user);
   if (!owner && !matches) return res.status(401).json({ error: "Usuário ou senha inválidos" });
   req.session.regenerate(error => {
     if (error) return res.status(500).json({ error: "Não foi possível iniciar a sessão." });
@@ -399,8 +399,38 @@ app.post("/api/login", (req, res) => {
     req.session.owner = owner;
     req.session.userId = owner ? null : user.id;
     req.session.username = owner ? ADMIN_USER : user.username;
+    req.session.passwordVersion = owner ? ownerPasswordVersion() : user.passwordHash;
     res.json({ ok: true, username: req.session.username });
   });
+});
+
+app.put("/api/password", requireAuth, (req, res) => {
+  const currentPassword = typeof req.body.currentPassword === "string" ? req.body.currentPassword : "";
+  const newPassword = typeof req.body.newPassword === "string" ? req.body.newPassword : "";
+  if (currentPassword.length > 200 || newPassword.length < 8 || newPassword.length > 200) {
+    return res.status(400).json({ error: "A nova senha deve ter entre 8 e 200 caracteres." });
+  }
+
+  const users = readList(USERS_FILE);
+  const user = req.session.owner ? null : users.find(item => item.id === req.session.userId);
+  const credentials = req.session.owner ? ownerCredentials() : user;
+  const matches = credentials ? passwordMatches(currentPassword, credentials) : currentPassword === ADMIN_PASSWORD;
+  if (!matches) return res.status(400).json({ error: "Senha atual incorreta." });
+  if (currentPassword === newPassword) {
+    return res.status(400).json({ error: "A nova senha deve ser diferente da senha atual." });
+  }
+
+  const salt = crypto.randomBytes(16).toString("hex");
+  const passwordHash = hashPassword(newPassword, salt);
+  if (req.session.owner) {
+    saveCredentials(OWNER_PASSWORD_FILE, { username: ADMIN_USER, salt, passwordHash });
+  } else {
+    user.salt = salt;
+    user.passwordHash = passwordHash;
+    saveCredentials(USERS_FILE, users);
+  }
+  req.session.passwordVersion = passwordHash;
+  res.json({ ok: true });
 });
 
 app.post("/api/logout", (req, res) => {
@@ -408,8 +438,7 @@ app.post("/api/logout", (req, res) => {
 });
 
 app.get("/api/me", (req, res) => {
-  const active = Boolean(req.session && req.session.loggedIn &&
-    (req.session.owner || readList(USERS_FILE).some(user => user.id === req.session.userId)));
+  const active = isSessionActive(req);
   res.json({
     loggedIn: active,
     username: active ? req.session.username : null

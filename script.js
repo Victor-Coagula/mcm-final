@@ -2,7 +2,6 @@ const grid = document.getElementById("postsGrid");
 const searchInput = document.getElementById("search");
 const categoryFilter = document.getElementById("categoryFilter");
 const teachersGrid = document.getElementById("teachersGrid");
-const teacherFormLink = document.getElementById("teacherFormLink");
 document.getElementById("year").textContent = new Date().getFullYear();
 
 let posts = [];
@@ -108,20 +107,6 @@ async function loadTeachers() {
   }
 }
 
-async function loadTeacherFormLink() {
-  try {
-    const response = await fetch("/api/settings");
-    if (!response.ok) throw new Error("Falha ao carregar o link.");
-    const settings = await response.json();
-    if (settings.googleFormsUrl) {
-      teacherFormLink.href = settings.googleFormsUrl;
-      teacherFormLink.classList.remove("hidden");
-    }
-  } catch {
-    teacherFormLink.classList.add("hidden");
-  }
-}
-
 async function loadPublicLinks(endpoint, elementId, emptyMessage, action) {
   const list = document.getElementById(elementId);
   try {
@@ -147,6 +132,5 @@ categoryFilter.addEventListener("change", renderPosts);
 
 loadPosts();
 loadTeachers();
-loadTeacherFormLink();
 loadPublicLinks("/api/results", "resultsList", "Nenhum resultado publicado ainda.", "Ver resultado");
 loadPublicLinks("/api/events", "eventsList", "Nenhum evento publicado ainda.", "Fazer inscrição");
